@@ -263,7 +263,7 @@ class Exporter:
 
         with self.alt_console.status("Exporting HTML"):
             with open(filename, "w", encoding="utf-8") as f:
-                f.write("<table><thead><tr>\n")
+                f.write('<meta charset="utf-8">\n<table><thead><tr>\n')
                 for header_item in self.snippets[0].keys():
                     formatted = escape(header_item.replace('_', ' ').title().replace('Stddev', 'Standard Deviation'))
                     f.write(
@@ -272,13 +272,9 @@ class Exporter:
                 f.write("</tr></thead>\n<tbody>")
                 for snippet in self.snippets:
                     f.write("<tr>\n")
-                    f.write(f"<td>{snippet['snippet_code']}</td>\n<td>{snippet['snippet_name']}</td>\n")
-                    f.write(
-                        "\n  ".join(
-                            f"<td>{escape(choose_unit(snippet['mean'], unit=unit, asciimode=False))}</td>\n"
-                            for value in snippet.values()[2:]
-                        )
-                    )
+                    for value in snippet.values():
+                        cell = choose_unit(value, unit=unit, asciimode=False) if isinstance(value, float) else str(value)
+                        f.write(f"<td>{escape(cell)}</td>\n")
                     f.write("</tr>\n")
                 f.write("</table>")
             self.alt_console.print("[green] Success:[/] exported as HTML")
