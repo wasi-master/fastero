@@ -119,17 +119,16 @@ class Exporter:
         filename : Union[str, Path]
             The path of the file to where the results will be exported
         """
+        import csv
+
         with self.alt_console.status("Exporting CSV"):
             with open(filename, "w", encoding="utf-8") as f:
-                f.write(
-                    ",".join(
-                        i.replace("_", " ").title().replace("Stddev", "Standard Deviation")
-                        for i in self.snippets[0].keys()
-                    )
-                    + "\n"
+                writer = csv.writer(f, lineterminator="\n")
+                writer.writerow(
+                    i.replace("_", " ").title().replace("Stddev", "Standard Deviation")
+                    for i in self.snippets[0].keys()
                 )
-                for snippet in self.snippets:
-                    f.write(",".join(map(str, snippet.values())) + "\n")
+                writer.writerows(snippet.values() for snippet in self.snippets)
             self.alt_console.print("[green] Success:[/] exported as CSV")
 
     def export_yaml(self, filename):
@@ -263,7 +262,7 @@ class Exporter:
 
         with self.alt_console.status("Exporting HTML"):
             with open(filename, "w", encoding="utf-8") as f:
-                f.write("<table><thead><tr>\n")
+                f.write('<meta charset="utf-8">\n<table><thead><tr>\n')
                 for header_item in self.snippets[0].keys():
                     formatted = escape(header_item.replace('_', ' ').title().replace('Stddev', 'Standard Deviation'))
                     f.write(
@@ -272,13 +271,9 @@ class Exporter:
                 f.write("</tr></thead>\n<tbody>")
                 for snippet in self.snippets:
                     f.write("<tr>\n")
-                    f.write(f"<td>{snippet['snippet_code']}</td>\n<td>{snippet['snippet_name']}</td>\n")
-                    f.write(
-                        "\n  ".join(
-                            f"<td>{escape(choose_unit(snippet['mean'], unit=unit, asciimode=False))}</td>\n"
-                            for value in snippet.values()[2:]
-                        )
-                    )
+                    for value in snippet.values():
+                        cell = choose_unit(value, unit=unit, asciimode=False) if isinstance(value, float) else str(value)
+                        f.write(f"<td>{escape(cell)}</td>\n")
                     f.write("</tr>\n")
                 f.write("</table>")
             self.alt_console.print("[green] Success:[/] exported as HTML")
