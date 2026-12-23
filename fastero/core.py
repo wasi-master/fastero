@@ -391,7 +391,7 @@ def app(
             if code_snippet_file == "stdin":
                 import sys
 
-                setup = sys.stdin.read()
+                code[index] = sys.stdin.read()
             else:
                 path = click.Path(
                     exists=True, file_okay=True, dir_okay=False, writable=False,
