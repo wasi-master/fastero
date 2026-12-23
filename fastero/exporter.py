@@ -119,17 +119,16 @@ class Exporter:
         filename : Union[str, Path]
             The path of the file to where the results will be exported
         """
+        import csv
+
         with self.alt_console.status("Exporting CSV"):
             with open(filename, "w", encoding="utf-8") as f:
-                f.write(
-                    ",".join(
-                        i.replace("_", " ").title().replace("Stddev", "Standard Deviation")
-                        for i in self.snippets[0].keys()
-                    )
-                    + "\n"
+                writer = csv.writer(f, lineterminator="\n")
+                writer.writerow(
+                    i.replace("_", " ").title().replace("Stddev", "Standard Deviation")
+                    for i in self.snippets[0].keys()
                 )
-                for snippet in self.snippets:
-                    f.write(",".join(map(str, snippet.values())) + "\n")
+                writer.writerows(snippet.values() for snippet in self.snippets)
             self.alt_console.print("[green] Success:[/] exported as CSV")
 
     def export_yaml(self, filename):
