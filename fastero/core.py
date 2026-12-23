@@ -386,7 +386,7 @@ def app(
         elif code_snippet.startswith("file:"):
             import re
 
-            code_snippet_regex_match = re.match(r"file: ?((?:[\w,\s-]+\.?\w*)+)", code_snippet)
+            code_snippet_regex_match = re.match(r"file: ?(.*)", code_snippet)
             code_snippet_file = code_snippet_regex_match.group(1)
             if code_snippet_file == "stdin":
                 import sys
